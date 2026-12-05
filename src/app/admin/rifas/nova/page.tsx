@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createRaffleAction } from "@/app/admin/raffle-actions";
+import { AdminPlainTextWithFile } from "@/components/admin/AdminPlainTextWithFile";
 import { RafflePrizePhotoFields } from "@/components/admin/RafflePrizePhotoFields";
 import {
   adminBtn,
   adminCard,
   adminInput,
-  adminTextarea,
 } from "@/components/admin/AdminFormStyles";
 import { getSessionAdmin } from "@/lib/auth";
 import { ensureSaintCatalogInDb } from "@/lib/saints-catalog";
@@ -43,10 +43,10 @@ export default async function AdminNovaRifaPage({
 
       <form action={createRaffleAction} className={`${adminCard} space-y-3`}>
         <Field label="Nome da rifa" name="title" required />
-        <TextArea label="Descrição" name="description" rows={3} required />
-        <TextArea label="Finalidade da arrecadação" name="purpose" rows={2} />
+        <AdminPlainTextWithFile label="Descrição" name="description" rows={3} required />
+        <AdminPlainTextWithFile label="Finalidade da arrecadação" name="purpose" rows={2} />
         <Field label="Prêmio (título)" name="prizeTitle" required />
-        <TextArea label="Descrição do prêmio" name="prizeDescription" rows={2} />
+        <AdminPlainTextWithFile label="Descrição do prêmio" name="prizeDescription" rows={2} />
         <RafflePrizePhotoFields images={[]} />
         <AdminRaffleQuantityFields />
         <Field label="Valor da cota (R$)" name="ticketPriceBrl" placeholder="10.00" required />
@@ -72,16 +72,6 @@ function Field(props: React.ComponentProps<"input"> & { label: string }) {
     <div>
       <label className="mb-1 block text-sm font-medium">{label}</label>
       <input {...rest} className={adminInput} />
-    </div>
-  );
-}
-
-function TextArea(props: React.ComponentProps<"textarea"> & { label: string }) {
-  const { label, ...rest } = props;
-  return (
-    <div>
-      <label className="mb-1 block text-sm font-medium">{label}</label>
-      <textarea {...rest} className={adminTextarea} />
     </div>
   );
 }

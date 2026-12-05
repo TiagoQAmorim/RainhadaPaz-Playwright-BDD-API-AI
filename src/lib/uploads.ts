@@ -1,6 +1,7 @@
 import { randomBytes } from "crypto";
 import { mkdir, writeFile } from "fs/promises";
 import path from "path";
+import { DOWNLOAD_MAX_BYTES, downloadExtension } from "@/lib/download-files";
 import { coerceStoredImageUrl } from "@/lib/local-image-url";
 import { imageMimeFromBytes } from "@/lib/image-mime";
 import { persistentUploadRoot } from "@/lib/upload-storage";
@@ -48,6 +49,22 @@ export async function saveAdminImageUpload(file: File): Promise<string> {
 
   await writeFile(path.join(dir, filename), bytes);
 
+  return `/uploads/${filename}`;
+}
+
+export async function saveAdminDownload(file: File): Promise<string> {
+  if (file.size > DOWNLOAD_MAX_BYTES) {
+    throw new Error("Arquivo muito grande. Máximo 15 MB.");
+  }
+  const bytes = Buffer.from(await file.arrayBuffer());
+  const ext = downloadExtension(file.name, bytes);
+  if (!ext) {
+    throw new Error("Use PDF, Word, Excel, PowerPoint, texto ou CSV de até 15 MB.");
+  }
+  const filename = `${Date.now()}-${randomBytes(8).toString("hex")}${ext}`;
+  const dir = persistentUploadRoot();
+  await mkdir(dir, { recursive: true });
+  await writeFile(path.join(dir, filename), bytes);
   return `/uploads/${filename}`;
 }
 

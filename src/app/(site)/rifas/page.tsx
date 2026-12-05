@@ -3,6 +3,7 @@ import { PageContainer } from "@/components/PageContainer";
 import { RaffleCartelaIllustration } from "@/components/RaffleCartelaIllustration";
 import { SectionHeading } from "@/components/SectionHeading";
 import { getRaffleStats, listPublicRaffles } from "@/lib/raffles";
+import { textWithDownloadLabels } from "@/lib/download-files";
 import { ticketPriceLabel } from "@/lib/raffle-rules";
 
 export const metadata = {
@@ -43,7 +44,9 @@ export default async function RifasIndexPage() {
                   <h2 className="font-[family-name:var(--font-display)] text-2xl font-semibold text-parish-900">
                     {r.title}
                   </h2>
-                  <p className="mt-2 line-clamp-2 text-sm text-parish-700">{r.description}</p>
+                  <p className="mt-2 line-clamp-2 text-sm text-parish-700">
+                    {textWithDownloadLabels(r.description)}
+                  </p>
                   <p className="mt-4 text-sm font-semibold text-gold-700">
                     {r.totalTickets} cotas · {ticketPriceLabel(r.ticketPriceCents)} cada
                   </p>

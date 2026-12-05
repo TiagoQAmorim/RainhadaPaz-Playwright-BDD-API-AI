@@ -13,13 +13,13 @@ import {
   updateWorkProject,
 } from "@/app/admin/obra/actions";
 import { AdminConfirmDeleteForm } from "@/components/admin/AdminConfirmDeleteForm";
+import { AdminPlainTextWithFile } from "@/components/admin/AdminPlainTextWithFile";
 import {
   adminBtn,
   adminCard,
   adminFormEncType,
   adminInput,
   adminLink,
-  adminTextarea,
 } from "@/components/admin/AdminFormStyles";
 import { getSessionAdmin } from "@/lib/auth";
 import { WORK_STATUSES, getParishWork, workStatusLabel } from "@/lib/parish-work";
@@ -58,10 +58,12 @@ export default async function AdminObraPage({
             Título
             <input name="title" defaultValue={project.title} required className={`${adminInput} mt-1`} />
           </label>
-          <label className="block text-sm font-medium">
-            Texto de abertura
-            <textarea name="intro" rows={4} defaultValue={project.intro} className={`${adminTextarea} mt-1 font-sans`} />
-          </label>
+          <AdminPlainTextWithFile
+            label="Texto de abertura"
+            name="intro"
+            rows={4}
+            defaultValue={project.intro}
+          />
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block text-sm font-medium">
               Evolução (%)
@@ -234,10 +236,7 @@ export default async function AdminObraPage({
                       </select>
                     </label>
                   </div>
-                  <label className="text-sm font-medium">
-                    Texto
-                    <textarea name="body" rows={3} defaultValue={item.body} className={`${adminTextarea} mt-1 font-sans`} />
-                  </label>
+                  <AdminPlainTextWithFile label="Texto" name="body" rows={3} defaultValue={item.body} />
                   <label className="text-sm font-medium">
                     Trocar foto
                     <input name="imageFile" type="file" accept="image/jpeg,image/png,image/webp" className="mt-1 block w-full text-sm" />
@@ -276,10 +275,7 @@ export default async function AdminObraPage({
               </select>
             </label>
           </div>
-          <label className="text-sm font-medium">
-            Texto
-            <textarea name="body" rows={3} className={`${adminTextarea} mt-1 font-sans`} />
-          </label>
+          <AdminPlainTextWithFile label="Texto" name="body" rows={3} />
           <label className="text-sm font-medium">
             Foto (opcional)
             <input name="imageFile" type="file" accept="image/jpeg,image/png,image/webp" className="mt-1 block w-full text-sm" />

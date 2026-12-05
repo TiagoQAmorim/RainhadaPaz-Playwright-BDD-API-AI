@@ -10,11 +10,11 @@ import { prisma } from "@/lib/prisma";
 const adminLink =
   "inline-flex items-center rounded-xl border border-parish-200 bg-white px-4 py-2 text-sm font-semibold text-parish-800 hover:bg-parish-50";
 
-type Props = { params: Promise<{ id: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ erro?: string }> };
 
-export default async function AdminEditNoticiaPage({ params }: Props) {
+export default async function AdminEditNoticiaPage({ params, searchParams }: Props) {
   if (!(await getSessionAdmin())) redirect("/admin/login");
-  const { id } = await params;
+  const [{ id }, { erro }] = await Promise.all([params, searchParams]);
   const post = await prisma.post.findUnique({
     where: { id },
     include: {
@@ -29,6 +29,9 @@ export default async function AdminEditNoticiaPage({ params }: Props) {
       <Link href="/admin/noticias" className={adminLink}>
         ← Voltar à lista
       </Link>
+      {erro ? (
+        <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{erro}</p>
+      ) : null}
       <section className={adminCard}>
         <h1 className="text-lg font-semibold text-parish-900">Editar notícia</h1>
         <p className="mt-1 text-sm text-parish-500">{post.title}</p>

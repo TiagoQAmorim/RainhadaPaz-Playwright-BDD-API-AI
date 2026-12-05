@@ -5,10 +5,10 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ["127.0.0.1", "*.trycloudflare.com", "*.loca.lt"],
   experimental: {
     serverActions: {
-      bodySizeLimit: "12mb",
+      bodySizeLimit: "32mb",
     },
     // O middleware lê o corpo do pedido. Sem este limite, uma foto grande é cortada e o salvamento falha.
-    proxyClientMaxBodySize: "12mb",
+    proxyClientMaxBodySize: "32mb",
   },
   images: {
     // Conteúdo paroquial local; Vatican News RSS usa domínio vaticannews.va.

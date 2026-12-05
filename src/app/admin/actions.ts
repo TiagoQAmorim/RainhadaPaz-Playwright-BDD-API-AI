@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { redirect, unstable_rethrow } from "next/navigation";
 import { findAdminByEmail } from "@/lib/admin-credentials";
 import { hashAdminPassword, requireAdmin } from "@/lib/auth";
 import {
@@ -11,7 +11,7 @@ import {
   validateNewAdminPassword,
 } from "@/lib/admin-users";
 import { prisma } from "@/lib/prisma";
-import type { Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import { redirectWithAdminFlash } from "@/lib/admin-flash";
 import {
   formCheckboxOn,
@@ -209,67 +209,107 @@ export async function deleteTercoOnlineSlot(formData: FormData) {
   await redirectWithAdminFlash(returnTo, "deleted");
 }
 
+function newsErrorMessage(error: unknown): string {
+  if (error instanceof Prisma.PrismaClientKnownRequestError) {
+    if (error.code === "P2002") {
+      return "Já existe uma notícia com esse título ou endereço. Mude o título ou o slug.";
+    }
+    if (error.code === "P2021" || error.code === "P2022") {
+      return "O banco ainda não tem uma tabela das notícias. O texto não foi salvo.";
+    }
+  }
+  if (error instanceof Error) {
+    const message = error.message.trim();
+    if (
+      message.length > 0 &&
+      message.length < 240 &&
+      /Arquivo|Tipo|JPEG|PNG|WebP|GIF|HEIC|grande|carrossel|título|slug|endereço/i.test(message)
+    ) {
+      return message;
+    }
+  }
+  console.error("[noticias] falha ao salvar", error instanceof Error ? error.message : "erro");
+  return "Não foi possível salvar a notícia. Se anexou foto, use JPEG ou PNG e tente de novo.";
+}
+
+function redirectNewsError(id: string, message: string): never {
+  const path = id
+    ? `/admin/noticias/${id}?erro=${encodeURIComponent(message)}`
+    : `/admin/noticias/nova?erro=${encodeURIComponent(message)}`;
+  redirect(path);
+}
+
 export async function upsertPost(formData: FormData) {
   await requireAdmin();
   const id = String(formData.get("id") ?? "");
-  const title = String(formData.get("title") ?? "");
-  const slug = String(formData.get("slug") ?? "") || slugify(title);
-  const excerpt = String(formData.get("excerpt") ?? "");
-  const body = sanitizeAdminHtml(String(formData.get("body") ?? ""));
-  const published = formCheckboxOn(formData, "published");
-  const featuredOnHomeCarousel = formCheckboxOn(formData, "featuredOnHomeCarousel");
+  try {
+    const title = String(formData.get("title") ?? "").trim();
+    const slug = (String(formData.get("slug") ?? "").trim() || slugify(title)).slice(0, 80);
+    const excerpt = String(formData.get("excerpt") ?? "").trim();
+    const body = sanitizeAdminHtml(String(formData.get("body") ?? ""));
+    const published = formCheckboxOn(formData, "published");
+    const featuredOnHomeCarousel = formCheckboxOn(formData, "featuredOnHomeCarousel");
 
-  if (featuredOnHomeCarousel) {
-    const { assertHomeCarouselContentSlot } = await import("@/lib/home-carousel");
-    await assertHomeCarouselContentSlot(id ? { postId: id } : undefined);
+    if (!title) redirectNewsError(id, "Escreva o título da notícia.");
+    if (!slug) redirectNewsError(id, "O título precisa ter letras ou números para gerar o endereço.");
+    if (!excerpt) redirectNewsError(id, "Escreva um resumo da notícia.");
+    if (!body.replace(/<[^>]+>/g, "").trim()) redirectNewsError(id, "Escreva o conteúdo da notícia.");
+
+    if (featuredOnHomeCarousel) {
+      const { assertHomeCarouselContentSlot } = await import("@/lib/home-carousel");
+      await assertHomeCarouselContentSlot(id ? { postId: id } : undefined);
+    }
+
+    const existing = id
+      ? await prisma.post.findUnique({
+          where: { id },
+          select: { coverImage: true, publishedAt: true, slug: true },
+        })
+      : null;
+    const coverImage = await resolveImageFromForm(
+      formData,
+      "coverImage",
+      "coverImageFile",
+      existing?.coverImage,
+    );
+
+    const data = {
+      title,
+      slug,
+      excerpt,
+      body,
+      coverImage,
+      published,
+      publishedAt: published ? (existing?.publishedAt ?? new Date()) : null,
+      featuredOnHomeCarousel: published ? featuredOnHomeCarousel : false,
+    };
+
+    let postId = id;
+    if (id) {
+      await prisma.post.update({ where: { id }, data });
+    } else {
+      const created = await prisma.post.create({ data });
+      postId = created.id;
+    }
+
+    const { syncPostGalleryFromForm } = await import("@/lib/post-gallery");
+    await syncPostGalleryFromForm(postId, formData);
+    const { syncPostYoutubeFromForm } = await import("@/lib/post-youtube");
+    await syncPostYoutubeFromForm(postId, formData);
+
+    revalidatePath("/noticias");
+    revalidatePath(`/noticias/${slug}`);
+    if (existing?.slug && existing.slug !== slug) {
+      revalidatePath(`/noticias/${existing.slug}`);
+    }
+    revalidatePath("/");
+    revalidatePath("/admin/noticias");
+    revalidatePath(`/admin/noticias/${postId}`);
+    await redirectWithAdminFlash(`/admin/noticias/${postId}`, id ? "updated" : "created");
+  } catch (error) {
+    unstable_rethrow(error);
+    redirectNewsError(id, newsErrorMessage(error));
   }
-
-  const existing = id
-    ? await prisma.post.findUnique({
-        where: { id },
-        select: { coverImage: true, publishedAt: true, slug: true },
-      })
-    : null;
-  const coverImage = await resolveImageFromForm(
-    formData,
-    "coverImage",
-    "coverImageFile",
-    existing?.coverImage,
-  );
-
-  const data = {
-    title,
-    slug,
-    excerpt,
-    body,
-    coverImage,
-    published,
-    publishedAt: published ? (existing?.publishedAt ?? new Date()) : null,
-    featuredOnHomeCarousel: published ? featuredOnHomeCarousel : false,
-  };
-
-  let postId = id;
-  if (id) {
-    await prisma.post.update({ where: { id }, data });
-  } else {
-    const created = await prisma.post.create({ data });
-    postId = created.id;
-  }
-
-  const { syncPostGalleryFromForm } = await import("@/lib/post-gallery");
-  await syncPostGalleryFromForm(postId, formData);
-  const { syncPostYoutubeFromForm } = await import("@/lib/post-youtube");
-  await syncPostYoutubeFromForm(postId, formData);
-
-  revalidatePath("/noticias");
-  revalidatePath(`/noticias/${slug}`);
-  if (existing?.slug && existing.slug !== slug) {
-    revalidatePath(`/noticias/${existing.slug}`);
-  }
-  revalidatePath("/");
-  revalidatePath("/admin/noticias");
-  revalidatePath(`/admin/noticias/${postId}`);
-  await redirectWithAdminFlash(`/admin/noticias/${postId}`, id ? "updated" : "created");
 }
 
 export async function deletePost(formData: FormData) {

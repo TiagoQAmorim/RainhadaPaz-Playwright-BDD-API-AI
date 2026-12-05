@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { updateRaffleAction } from "@/app/admin/raffle-actions";
+import { AdminPlainTextWithFile } from "@/components/admin/AdminPlainTextWithFile";
 import { RafflePrizePhotoFields } from "@/components/admin/RafflePrizePhotoFields";
 import { prizePhotoList } from "@/lib/raffle-prize-photos";
 import {
   adminBtn,
   adminCard,
   adminInput,
-  adminTextarea,
 } from "@/components/admin/AdminFormStyles";
 import { getSessionAdmin } from "@/lib/auth";
 import { ticketPriceLabel } from "@/lib/raffle-rules";
@@ -60,15 +60,21 @@ export default async function AdminEditarRifaPage({
       <form action={updateRaffleAction} className={`${adminCard} space-y-3`}>
         <input type="hidden" name="id" value={id} />
         <Field label="Nome da rifa" name="title" defaultValue={raffle.title} required />
-        <TextArea label="Descrição" name="description" rows={3} defaultValue={raffle.description} required />
-        <TextArea
+        <AdminPlainTextWithFile
+          label="Descrição"
+          name="description"
+          rows={3}
+          defaultValue={raffle.description}
+          required
+        />
+        <AdminPlainTextWithFile
           label="Finalidade da arrecadação"
           name="purpose"
           rows={2}
           defaultValue={raffle.purpose ?? ""}
         />
         <Field label="Prêmio (título)" name="prizeTitle" defaultValue={raffle.prizeTitle} required />
-        <TextArea
+        <AdminPlainTextWithFile
           label="Descrição do prêmio"
           name="prizeDescription"
           rows={2}
@@ -115,16 +121,6 @@ function Field(props: React.ComponentProps<"input"> & { label: string }) {
     <div>
       <label className="mb-1 block text-sm font-medium">{label}</label>
       <input {...rest} className={adminInput} />
-    </div>
-  );
-}
-
-function TextArea(props: React.ComponentProps<"textarea"> & { label: string }) {
-  const { label, ...rest } = props;
-  return (
-    <div>
-      <label className="mb-1 block text-sm font-medium">{label}</label>
-      <textarea {...rest} className={adminTextarea} />
     </div>
   );
 }

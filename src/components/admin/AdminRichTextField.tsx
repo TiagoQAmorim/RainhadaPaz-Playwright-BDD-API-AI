@@ -5,8 +5,9 @@ import Link from "@tiptap/extension-link";
 import { TextStyle } from "@tiptap/extension-text-style";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { adminInput } from "@/components/admin/AdminFormStyles";
+import { uploadAdminDownload } from "@/components/admin/upload-admin-file";
 
 type Props = {
   name: string;
@@ -58,6 +59,8 @@ export function AdminRichTextField({
   minHeightClass = "min-h-[140px]",
 }: Props) {
   const hiddenRef = useRef<HTMLInputElement>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
 
   const editor = useEditor({
     extensions: [
@@ -77,6 +80,23 @@ export function AdminRichTextField({
       },
     },
   });
+
+  async function attachFile(file: File | undefined) {
+    if (!file || !editor) return;
+    setUploading(true);
+    setUploadError(null);
+    try {
+      const saved = await uploadAdminDownload(file);
+      const typed = window.prompt("Texto do link para download", saved.name);
+      if (typed === null) return;
+      const label = (typed || saved.name).replace(/[<>"]/g, "").trim() || saved.name;
+      editor.chain().focus().insertContent(`<a href="${saved.url}" download="${label}">${label}</a> `).run();
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : "Não foi possível enviar o arquivo.");
+    } finally {
+      setUploading(false);
+    }
+  }
 
   useEffect(() => {
     if (!editor) return;
@@ -121,8 +141,7 @@ export function AdminRichTextField({
         defaultValue={defaultValue}
       />
       <p className="mb-2 text-xs text-parish-500">
-        Formatação visual — negrito, listas, links e cor do texto. O site guarda o HTML formatado
-        automaticamente.
+        Formatação visual — negrito, listas, links, cor e arquivo para o visitante baixar.
       </p>
       {editor ? (
         <div className="overflow-hidden rounded-lg border border-parish-200 bg-white shadow-sm">
@@ -172,6 +191,20 @@ export function AdminRichTextField({
             <ToolbarButton title="Link" active={editor.isActive("link")} onClick={setLink}>
               Link
             </ToolbarButton>
+            <label className="cursor-pointer rounded bg-white px-2 py-1 text-xs font-semibold text-parish-800 hover:bg-parish-100">
+              {uploading ? "Enviando…" : "Arquivo"}
+              <input
+                type="file"
+                accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.txt,.csv,.rtf,application/pdf"
+                className="sr-only"
+                disabled={uploading}
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  event.target.value = "";
+                  void attachFile(file);
+                }}
+              />
+            </label>
             <span className="mx-1 hidden h-6 w-px bg-parish-200 sm:inline-block" aria-hidden />
             <label className="flex items-center gap-1.5 rounded bg-white px-2 py-1 text-xs font-semibold text-parish-800">
               <span className="sr-only">Cor do texto</span>
@@ -220,6 +253,7 @@ export function AdminRichTextField({
           rows={6}
         />
       )}
+      {uploadError ? <p className="mt-2 text-xs font-medium text-red-700">{uploadError}</p> : null}
     </div>
   );
 }

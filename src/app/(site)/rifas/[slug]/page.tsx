@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { RaffleExperience } from "@/components/raffle/RaffleExperience";
 import { RafflePrizeGallery } from "@/components/raffle/RafflePrizeGallery";
 import { PageContainer } from "@/components/PageContainer";
+import { TextWithDownloads } from "@/components/TextWithDownloads";
 import { RaffleCartelaIllustration } from "@/components/RaffleCartelaIllustration";
 import { prizePhotoList } from "@/lib/raffle-prize-photos";
 import { getRaffleBySlug, getRaffleStats } from "@/lib/raffles";
@@ -49,7 +50,8 @@ export default async function RifaPublicPage({ params }: { params: Promise<{ slu
           </p>
           {raffle.purpose ? (
             <p className="mt-2 text-sm text-parish-600">
-              <strong>Objetivo:</strong> {raffle.purpose}
+              <strong>Objetivo:</strong>{" "}
+              <TextWithDownloads text={raffle.purpose} linkClassName="text-parish-800" />
             </p>
           ) : null}
         </div>
@@ -134,16 +136,16 @@ export default async function RifaPublicPage({ params }: { params: Promise<{ slu
         {raffle.description ? (
           <div className="mt-5">
             <h3 className="text-sm font-semibold text-parish-900">Sobre a rifa</h3>
-            <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-parish-700">
-              {raffle.description}
+            <p className="mt-1 break-words text-sm leading-relaxed text-parish-700">
+              <TextWithDownloads text={raffle.description} linkClassName="text-parish-800" />
             </p>
           </div>
         ) : null}
         {raffle.prizeDescription ? (
           <div className="mt-5">
             <h3 className="text-sm font-semibold text-parish-900">Descrição do prêmio</h3>
-            <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-parish-700">
-              {raffle.prizeDescription}
+            <p className="mt-1 break-words text-sm leading-relaxed text-parish-700">
+              <TextWithDownloads text={raffle.prizeDescription} linkClassName="text-parish-800" />
             </p>
           </div>
         ) : null}

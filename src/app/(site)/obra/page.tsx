@@ -3,6 +3,7 @@ import { BeforeAfterCarousel } from "@/components/obra/BeforeAfterCarousel";
 import { WorkDonationPanel } from "@/components/obra/WorkDonationPanel";
 import { WorkImageLightbox } from "@/components/obra/WorkImageLightbox";
 import { PageContainer } from "@/components/PageContainer";
+import { TextWithDownloads } from "@/components/TextWithDownloads";
 import { PhotoHeroBanner } from "@/components/PhotoHeroBanner";
 import { hasValidAdminSession } from "@/lib/auth";
 import { parishPixPayload } from "@/lib/parish-pix";
@@ -78,7 +79,9 @@ export default async function ObraPage({ searchParams }: Props) {
             {project.title}
           </h1>
           {project.intro ? (
-            <p className="mx-auto mt-2 max-w-5xl text-sm leading-snug text-white/90 md:text-base">{project.intro}</p>
+            <p className="mx-auto mt-2 max-w-5xl text-sm leading-snug text-white/90 md:text-base">
+              <TextWithDownloads text={project.intro} linkClassName="text-gold-200" />
+            </p>
           ) : null}
           {progress > 0 || project.progressLabel ? (
             <div className="mx-auto mt-3 max-w-3xl">
@@ -148,7 +151,9 @@ export default async function ObraPage({ searchParams }: Props) {
                           {moment.title}
                         </h3>
                         {moment.body ? (
-                          <p className="mt-2 text-sm leading-relaxed text-parish-700">{moment.body}</p>
+                          <p className="mt-2 text-sm leading-relaxed text-parish-700">
+                            <TextWithDownloads text={moment.body} linkClassName="text-parish-800" />
+                          </p>
                         ) : null}
                       </div>
                     </div>
