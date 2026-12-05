@@ -1,5 +1,5 @@
 /** Arquivos que o visitante pode baixar. Sem HTML, SVG nem executável. */
-export const DOWNLOAD_MAX_BYTES = 15 * 1024 * 1024;
+export const DOWNLOAD_MAX_BYTES = 25 * 1024 * 1024;
 
 export const DOWNLOAD_MIME: Record<string, string> = {
   ".pdf": "application/pdf",

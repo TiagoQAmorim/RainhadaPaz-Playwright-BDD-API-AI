@@ -88,8 +88,6 @@ export function HomeSpotlightCarousel({ slides }: Props) {
             onNext={next}
             prevLabel="Destaque anterior"
             nextLabel="Próximo destaque"
-            variant="light"
-            mobileVisible
           />
         ) : null}
       </div>

@@ -54,12 +54,12 @@ export async function saveAdminImageUpload(file: File): Promise<string> {
 
 export async function saveAdminDownload(file: File): Promise<string> {
   if (file.size > DOWNLOAD_MAX_BYTES) {
-    throw new Error("Arquivo muito grande. Máximo 15 MB.");
+    throw new Error("Arquivo muito grande. Máximo 25 MB.");
   }
   const bytes = Buffer.from(await file.arrayBuffer());
   const ext = downloadExtension(file.name, bytes);
   if (!ext) {
-    throw new Error("Use PDF, Word, Excel, PowerPoint, texto ou CSV de até 15 MB.");
+    throw new Error("Use PDF, Word, Excel, PowerPoint, texto ou CSV de até 25 MB.");
   }
   const filename = `${Date.now()}-${randomBytes(8).toString("hex")}${ext}`;
   const dir = persistentUploadRoot();

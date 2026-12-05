@@ -255,9 +255,19 @@ export async function upsertPost(formData: FormData) {
     if (!excerpt) redirectNewsError(id, "Escreva um resumo da notícia.");
     if (!body.replace(/<[^>]+>/g, "").trim()) redirectNewsError(id, "Escreva o conteúdo da notícia.");
 
-    if (featuredOnHomeCarousel) {
-      const { assertHomeCarouselContentSlot } = await import("@/lib/home-carousel");
-      await assertHomeCarouselContentSlot(id ? { postId: id } : undefined);
+    let highlight = published && featuredOnHomeCarousel;
+    let highlightWarning: string | null = null;
+    if (highlight) {
+      try {
+        const { assertHomeCarouselContentSlot } = await import("@/lib/home-carousel");
+        await assertHomeCarouselContentSlot(id ? { postId: id } : undefined);
+      } catch (error) {
+        highlight = false;
+        highlightWarning =
+          error instanceof Error && error.message.trim()
+            ? error.message.trim()
+            : "O carrossel da home já está cheio.";
+      }
     }
 
     const existing = id
@@ -281,7 +291,7 @@ export async function upsertPost(formData: FormData) {
       coverImage,
       published,
       publishedAt: published ? (existing?.publishedAt ?? new Date()) : null,
-      featuredOnHomeCarousel: published ? featuredOnHomeCarousel : false,
+      featuredOnHomeCarousel: highlight,
     };
 
     let postId = id;
@@ -305,6 +315,11 @@ export async function upsertPost(formData: FormData) {
     revalidatePath("/");
     revalidatePath("/admin/noticias");
     revalidatePath(`/admin/noticias/${postId}`);
+    if (highlightWarning) {
+      redirect(
+        `/admin/noticias/${postId}?erro=${encodeURIComponent(`A notícia foi salva com as fotos. O destaque não entrou: ${highlightWarning}`)}`,
+      );
+    }
     await redirectWithAdminFlash(`/admin/noticias/${postId}`, id ? "updated" : "created");
   } catch (error) {
     unstable_rethrow(error);

@@ -59,7 +59,7 @@ export function HeroHome({
           <p className="text-xs font-semibold uppercase tracking-[0.25em] text-gold-300">
             {diocese}
           </p>
-          <h1 className="mt-2 text-balance font-[family-name:var(--font-display)] text-2xl font-semibold leading-[1.1] text-white max-sm:mt-1 sm:text-3xl md:text-4xl lg:text-5xl">
+          <h1 className="max-sm:sr-only sm:mt-2 sm:text-balance sm:font-[family-name:var(--font-display)] sm:text-3xl sm:font-semibold sm:leading-[1.1] sm:text-white md:text-4xl lg:text-5xl">
             {parishName}
           </h1>
           {bannerText ? (

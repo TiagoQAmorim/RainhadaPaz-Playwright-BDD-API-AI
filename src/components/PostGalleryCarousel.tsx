@@ -56,7 +56,6 @@ export function PostGalleryCarousel({ items, title }: Props) {
             onNext={next}
             prevLabel="Imagem anterior"
             nextLabel="Próxima imagem"
-            variant="dark"
           />
         ) : null}
       </div>

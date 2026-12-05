@@ -2,7 +2,12 @@
 
 import Image from "next/image";
 import { useRef, useState } from "react";
+import {
+  beginAdminImageUpload,
+  endAdminImageUpload,
+} from "@/components/admin/admin-image-upload-pending";
 import { adminInput } from "@/components/admin/AdminFormStyles";
+import { uploadAdminImage } from "@/components/admin/upload-admin-file";
 import { isLocalSiteImageUrl } from "@/lib/local-image-url";
 
 const MAX_EDGE = 1920;
@@ -92,15 +97,34 @@ export function AdminImageField({
 }: Props) {
   const initial =
     defaultValue && isLocalSiteImageUrl(defaultValue) ? defaultValue : "";
+  const [storedUrl, setStoredUrl] = useState(initial);
   const [preview, setPreview] = useState<string | null>(initial || null);
   const [cleared, setCleared] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const preparing = useRef(false);
+  const [uploading, setUploading] = useState(false);
+  const requestId = useRef(0);
+  const uploadingRef = useRef(false);
+
+  function finishUpload() {
+    if (!uploadingRef.current) return;
+    uploadingRef.current = false;
+    endAdminImageUpload();
+    setUploading(false);
+  }
+
+  function clearImage() {
+    requestId.current += 1;
+    finishUpload();
+    setCleared(true);
+    setStoredUrl("");
+    setPreview(null);
+    setError(null);
+  }
 
   return (
     <div>
       <label className="mb-1 block text-sm font-medium">{label}</label>
-      <input type="hidden" name={name} value={cleared ? "" : initial} readOnly />
+      <input type="hidden" name={name} value={cleared ? "" : storedUrl} readOnly />
       {preview ? (
         <div className="relative mb-3 h-36 w-full max-w-sm overflow-hidden rounded-xl border border-parish-200 bg-parish-50">
           <Image
@@ -123,41 +147,53 @@ export function AdminImageField({
         onChange={(e) => {
           const input = e.target;
           const picked = input.files?.[0];
-          if (!picked || preparing.current) return;
+          input.value = "";
+          if (!picked || uploadingRef.current) return;
+          const mine = requestId.current + 1;
+          requestId.current = mine;
+          uploadingRef.current = true;
+          beginAdminImageUpload();
+          setUploading(true);
+          setError(null);
           void (async () => {
-            const prepared = await fileReadyToUpload(picked);
-            if ("error" in prepared) {
-              input.value = "";
-              setError(prepared.error);
-              return;
+            try {
+              const prepared = await fileReadyToUpload(picked);
+              if (requestId.current !== mine) return;
+              if ("error" in prepared) {
+                setError(prepared.error);
+                return;
+              }
+              const url = await uploadAdminImage(prepared.file);
+              if (requestId.current !== mine) return;
+              setCleared(false);
+              setStoredUrl(url);
+              setPreview(url);
+            } catch (uploadError) {
+              if (requestId.current !== mine) return;
+              setError(
+                uploadError instanceof Error
+                  ? uploadError.message
+                  : "Não foi possível enviar a foto.",
+              );
+            } finally {
+              if (requestId.current === mine) finishUpload();
             }
-            setError(null);
-            if (prepared.file !== picked) {
-              preparing.current = true;
-              const data = new DataTransfer();
-              data.items.add(prepared.file);
-              input.files = data.files;
-              preparing.current = false;
-            }
-            setPreview(URL.createObjectURL(prepared.file));
           })();
         }}
       />
+      {uploading ? <p className="mt-2 text-xs font-medium text-parish-700">Enviando foto…</p> : null}
       {error ? <p className="mt-2 text-xs font-medium text-red-700">{error}</p> : null}
-      {preview && !preview.startsWith("blob:") ? (
+      {preview && !uploading ? (
         <button
           type="button"
           className="mt-2 text-xs font-semibold text-red-700 hover:underline"
-          onClick={() => {
-            setCleared(true);
-            setPreview(null);
-          }}
+          onClick={clearImage}
         >
           Remover imagem atual
         </button>
       ) : null}
       <p className="mt-1 text-xs text-parish-500">
-        JPEG, PNG, WebP ou GIF. Fotos grandes são reduzidas antes de salvar.
+        JPEG, PNG, WebP ou GIF. A foto é enviada na hora, antes de salvar.
       </p>
     </div>
   );

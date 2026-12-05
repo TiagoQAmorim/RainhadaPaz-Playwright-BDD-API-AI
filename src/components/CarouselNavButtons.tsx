@@ -1,45 +1,38 @@
 "use client";
 
-type Variant = "light" | "dark";
-
 type Props = {
   onPrev: () => void;
   onNext: () => void;
   prevLabel: string;
   nextLabel: string;
-  variant?: Variant;
-  /** No toque não existe hover: as setas ficam visíveis em telas estreitas. */
-  mobileVisible?: boolean;
 };
 
-const variantClass: Record<Variant, string> = {
-  light:
-    "text-white/90 hover:bg-white/15 focus-visible:bg-white/15",
-  dark: "text-parish-800 hover:bg-white/90 focus-visible:bg-white/90",
-};
+const buttonClass =
+  "absolute top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white text-parish-900 shadow-lg ring-2 ring-gold-500 hover:bg-gold-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-parish-800";
 
-const sharedClass =
-  "absolute top-1/2 z-20 -translate-y-1/2 rounded-full px-3 py-2 text-lg font-bold leading-none opacity-0 transition-opacity duration-200 group-hover:opacity-100 focus-visible:opacity-100";
+function Chevron({ direction }: { direction: "left" | "right" }) {
+  return (
+    <svg viewBox="0 0 24 24" className="h-7 w-7" aria-hidden>
+      <path
+        d={direction === "left" ? "M14.5 5.5 8 12l6.5 6.5" : "M9.5 5.5 16 12l-6.5 6.5"}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
 
-/** O contêiner do carrossel precisa da classe `group`. */
-export function CarouselNavButtons({
-  onPrev,
-  onNext,
-  prevLabel,
-  nextLabel,
-  variant = "light",
-  mobileVisible = false,
-}: Props) {
-  const c = `${sharedClass} ${variantClass[variant]}${
-    mobileVisible ? " max-sm:bg-black/40 max-sm:opacity-100" : ""
-  }`;
+export function CarouselNavButtons({ onPrev, onNext, prevLabel, nextLabel }: Props) {
   return (
     <>
-      <button type="button" aria-label={prevLabel} onClick={onPrev} className={`left-2 ${c}`}>
-        ‹
+      <button type="button" aria-label={prevLabel} onClick={onPrev} className={`left-3 ${buttonClass}`}>
+        <Chevron direction="left" />
       </button>
-      <button type="button" aria-label={nextLabel} onClick={onNext} className={`right-2 ${c}`}>
-        ›
+      <button type="button" aria-label={nextLabel} onClick={onNext} className={`right-3 ${buttonClass}`}>
+        <Chevron direction="right" />
       </button>
     </>
   );

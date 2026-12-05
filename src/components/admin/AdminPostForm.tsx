@@ -1,13 +1,10 @@
 import { upsertPost } from "@/app/admin/actions";
 import { AdminImageField } from "@/components/admin/AdminImageField";
 import { AdminRichTextField } from "@/components/admin/AdminRichTextField";
+import { AdminSaveButton } from "@/components/admin/AdminSaveButton";
 import { PostGalleryFields, type PostGalleryRow } from "@/components/admin/PostGalleryFields";
 import { PostYoutubeFields, type PostYoutubeRow } from "@/components/admin/PostYoutubeFields";
-import {
-  adminBtn,
-  adminFormEncType,
-  adminInput,
-} from "@/components/admin/AdminFormStyles";
+import { adminFormEncType, adminInput } from "@/components/admin/AdminFormStyles";
 import { HOME_CAROUSEL_MAX } from "@/lib/home-carousel";
 
 export type AdminPostFormValues = {
@@ -96,9 +93,7 @@ export function AdminPostForm({ post, submitLabel }: Props) {
         />{" "}
         Destacar no carrossel da home (máx. {HOME_CAROUSEL_MAX} com a rifa)
       </label>
-      <button type="submit" className={adminBtn}>
-        {submitLabel}
-      </button>
+      <AdminSaveButton label={submitLabel} />
     </form>
   );
 }
