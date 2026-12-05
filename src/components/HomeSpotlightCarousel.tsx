@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRef } from "react";
 import { CarouselNavButtons } from "@/components/CarouselNavButtons";
+import { WorkImageLightbox } from "@/components/obra/WorkImageLightbox";
 import { useRotatingCarousel } from "@/components/useRotatingCarousel";
 import type { HomeCarouselSlide } from "@/lib/home-carousel";
 import {
@@ -82,35 +83,31 @@ export function HomeSpotlightCarousel({ slides }: Props) {
             )}
           </div>
         ))}
-        {canNavigate ? (
-          <CarouselNavButtons
-            onPrev={prev}
-            onNext={next}
-            prevLabel="Destaque anterior"
-            nextLabel="Próximo destaque"
-          />
-        ) : null}
       </div>
       {canNavigate ? (
-        <div
-          className="mb-1 mt-4 flex justify-center gap-2"
-          role="tablist"
-          aria-label="Destaques"
+        <CarouselNavButtons
+          onPrev={prev}
+          onNext={next}
+          prevLabel="Destaque anterior"
+          nextLabel="Próximo destaque"
+          className="mb-1 mt-3 flex items-center justify-center gap-3"
         >
-          {slides.map((_, i) => (
-            <button
-              key={i}
-              type="button"
-              role="tab"
-              aria-selected={i === index}
-              aria-label={`Destaque ${i + 1}`}
-              onClick={() => select(i)}
-              className={`h-2 w-2 rounded-full transition ${
-                i === index ? "bg-gold-400" : "bg-white/50"
-              }`}
-            />
-          ))}
-        </div>
+          <div className="flex justify-center gap-2" role="tablist" aria-label="Destaques">
+            {slides.map((_, i) => (
+              <button
+                key={i}
+                type="button"
+                role="tab"
+                aria-selected={i === index}
+                aria-label={`Destaque ${i + 1}`}
+                onClick={() => select(i)}
+                className={`h-2 w-2 rounded-full transition ${
+                  i === index ? "bg-gold-400" : "bg-white/50"
+                }`}
+              />
+            ))}
+          </div>
+        </CarouselNavButtons>
       ) : null}
     </div>
   );
@@ -186,45 +183,16 @@ function NoticeSlide({
   priority?: boolean;
 }) {
   return (
-    <Link
+    <StorySlide
       href={`/avisos/${slide.id}`}
-      className={`${HOME_SPOTLIGHT_CARD_CLASS} border border-white/20 bg-parish-900 hover:border-white/40`}
-    >
-      {slide.coverImage ? <SlidePhoto src={slide.coverImage} priority={priority} /> : null}
-      <div className="relative z-10 flex w-full min-w-0 flex-1 gap-3 sm:gap-4">
-        {slide.coverImage ? (
-          <div className={HOME_SPOTLIGHT_MEDIA_BOX_CLASS}>
-            <Image
-              src={slide.coverImage}
-              alt=""
-              width={120}
-              height={120}
-              priority={priority}
-              className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-              sizes="120px"
-            />
-          </div>
-        ) : (
-          <div
-            className={`${HOME_SPOTLIGHT_MEDIA_BOX_CLASS} flex items-center justify-center text-[10px] font-bold uppercase tracking-wider text-gold-200`}
-          >
-            Aviso
-          </div>
-        )}
-        <div className="flex min-w-0 flex-1 flex-col">
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gold-300">Aviso em destaque</p>
-          <h2 className="mt-2 break-words font-[family-name:var(--font-display)] text-lg font-semibold leading-snug text-white sm:text-xl md:text-2xl">
-            {slide.title}
-          </h2>
-          {slide.excerpt ? (
-            <p className="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-white">{slide.excerpt}</p>
-          ) : null}
-        </div>
-      </div>
-      <span className="relative z-10 mt-4 inline-flex w-full items-center justify-center rounded-full border-2 border-white/50 bg-white/15 py-3 text-sm font-bold text-white transition group-hover:bg-white/25">
-        Ler aviso
-      </span>
-    </Link>
+      kicker="Aviso em destaque"
+      title={slide.title}
+      excerpt={slide.excerpt}
+      coverImage={slide.coverImage}
+      action="Ler aviso"
+      fallback="Aviso"
+      priority={priority}
+    />
   );
 }
 
@@ -236,42 +204,81 @@ function NewsSlide({
   priority?: boolean;
 }) {
   return (
-    <Link
+    <StorySlide
       href={`/noticias/${slide.slug}`}
+      kicker="Notícia em destaque"
+      title={slide.title}
+      excerpt={slide.excerpt}
+      coverImage={slide.coverImage}
+      action="Ler notícia"
+      fallback="Notícia"
+      priority={priority}
+    />
+  );
+}
+
+function StorySlide({
+  href,
+  kicker,
+  title,
+  excerpt,
+  coverImage,
+  action,
+  fallback,
+  priority,
+}: {
+  href: string;
+  kicker: string;
+  title: string;
+  excerpt: string;
+  coverImage: string | null;
+  action: string;
+  fallback: string;
+  priority?: boolean;
+}) {
+  return (
+    <div
       className={`${HOME_SPOTLIGHT_CARD_CLASS} border border-white/20 bg-parish-900 hover:border-white/40`}
     >
-      {slide.coverImage ? <SlidePhoto src={slide.coverImage} priority={priority} /> : null}
+      {coverImage ? <SlidePhoto src={coverImage} priority={priority} /> : null}
       <div className="relative z-10 flex w-full min-w-0 flex-1 gap-3 sm:gap-4">
-        {slide.coverImage ? (
+        {coverImage ? (
           <div className={HOME_SPOTLIGHT_MEDIA_BOX_CLASS}>
-            <Image
-              src={slide.coverImage}
-              alt=""
-              width={120}
-              height={120}
-              priority={priority}
-              className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-              sizes="120px"
-            />
+            <WorkImageLightbox src={coverImage} alt={title} className="h-full border-0 bg-transparent p-0">
+              <Image
+                src={coverImage}
+                alt=""
+                width={120}
+                height={120}
+                priority={priority}
+                className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                sizes="120px"
+              />
+            </WorkImageLightbox>
           </div>
         ) : (
           <div
             className={`${HOME_SPOTLIGHT_MEDIA_BOX_CLASS} flex items-center justify-center text-[10px] font-bold uppercase tracking-wider text-gold-200`}
           >
-            Notícia
+            {fallback}
           </div>
         )}
-        <div className="flex min-w-0 flex-1 flex-col">
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gold-300">Notícia em destaque</p>
+        <Link href={href} className="flex min-w-0 flex-1 flex-col">
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gold-300">{kicker}</p>
           <h2 className="mt-2 break-words font-[family-name:var(--font-display)] text-lg font-semibold leading-snug text-white sm:text-xl md:text-2xl">
-            {slide.title}
+            {title}
           </h2>
-          <p className="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-white">{slide.excerpt}</p>
-        </div>
+          {excerpt ? (
+            <p className="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-white">{excerpt}</p>
+          ) : null}
+        </Link>
       </div>
-      <span className="relative z-10 mt-4 inline-flex w-full items-center justify-center rounded-full border-2 border-white/50 bg-white/15 py-3 text-sm font-bold text-white transition group-hover:bg-white/25">
-        Ler notícia
-      </span>
-    </Link>
+      <Link
+        href={href}
+        className="relative z-10 mt-4 inline-flex w-full items-center justify-center rounded-full border-2 border-white/50 bg-white/15 py-3 text-sm font-bold text-white transition hover:bg-white/25"
+      >
+        {action}
+      </Link>
+    </div>
   );
 }

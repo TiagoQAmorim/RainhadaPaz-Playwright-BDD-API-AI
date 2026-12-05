@@ -41,7 +41,9 @@ export default async function NoticiaPage({ params }: Props) {
           {post.publishedAt.toLocaleDateString("pt-BR", { dateStyle: "long" })}
         </p>
       ) : null}
-      {post.coverImage ? <ContentCoverImage src={post.coverImage} alt="" priority /> : null}
+      {post.coverImage ? (
+        <ContentCoverImage src={post.coverImage} alt={post.title} priority zoom />
+      ) : null}
       {gallery.length > 0 ? <PostGalleryCarousel items={gallery} title={post.title} /> : null}
       <PostYoutubeEmbeds
         items={post.youtubeVideos.map((v) => ({

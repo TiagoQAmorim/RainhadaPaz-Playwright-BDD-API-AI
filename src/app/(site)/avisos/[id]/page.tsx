@@ -28,7 +28,7 @@ export default async function AvisoDetailPage({ params }: Props) {
       </Link>
       <article className="glass-card mt-6 overflow-hidden p-6 md:p-8">
         {notice.coverImage ? (
-          <ContentCoverImage src={notice.coverImage} alt="" priority />
+          <ContentCoverImage src={notice.coverImage} alt={notice.title} priority zoom />
         ) : null}
         <h1 className="font-[family-name:var(--font-display)] text-3xl font-semibold text-parish-900">
           {notice.title}
